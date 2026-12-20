@@ -1,0 +1,54 @@
+name: Windows
+run-name: Тесты и сборка EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/windows.yml", "app/**", "build_windows.bat"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Проверить модули
+        run: python -m unittest discover -s app -v
+      - name: Собрать приложение
+        run: |
+          python -m pip install pyinstaller Pillow
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Student --add-data "app/icons;icons" app/main.py
+      - name: Проверить открытие главного окна
+        shell: pwsh
+        run: |
+          $app = Start-Process .\dist\Student.exe -PassThru
+          try {
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep -Seconds 1
+              $window = Get-Process -Name Student -ErrorAction SilentlyContinue |
+                Where-Object { $_.MainWindowTitle -eq 'Личные расходы студента' -and $_.Responding }
+              if ($window) {
+                Write-Output 'Окно открыто и отвечает'
+                $window.CloseMainWindow()
+                $app.WaitForExit(5000)
+                break
+              }
+              if ($app.HasExited) { break }
+            }
+            if (-not $window) { throw 'Не удалось открыть журнал расходов' }
+          } finally {
+            if (-not $app.HasExited) { taskkill.exe /PID $app.Id /T /F }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Student
+          path: dist/Student.exe
+          retention-days: 30

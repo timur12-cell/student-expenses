@@ -29,11 +29,6 @@ def summary(path, role, start, finish):
     return totals(load(path), first, last)[0]
 
 
-def daily(path, role, start=None, finish=None):
-    require(role, "student")
-    return totals(load(path), start, finish)[1]
-
-
 def write_csv(path, period, groups):
     import csv
     with open(path, "w", encoding="utf-8-sig", newline="") as stream:

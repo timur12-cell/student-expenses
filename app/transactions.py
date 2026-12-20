@@ -10,10 +10,6 @@ def parse_date(text):
         raise ValueError("Введите дату в формате ДД.ММ.ГГГГ.") from error
 
 
-def day(text):
-    return parse_date(text).isoformat()
-
-
 def money(text):
     value = text.strip().replace(",", ".")
     if not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,2})?", value):
@@ -30,7 +26,8 @@ def rub(cents):
 
 
 def display_day(iso):
-    return date.fromisoformat(iso).strftime("%d.%m.%Y")
+    d = date.fromisoformat(iso)
+    return f"{d.day:02}.{d.month:02}.{d.year:04}"
 
 
 def record(path, role, when, amount, category, key=None):
@@ -45,7 +42,7 @@ def record(path, role, when, amount, category, key=None):
     same_category = key is not None and rows[key]["category"] == category
     if not active and not same_category:
         raise ValueError("Категория находится в архиве.")
-    entry = {"day": day(when), "amount": money(amount), "category": category}
+    entry = {"day": parse_date(when).isoformat(), "amount": money(amount), "category": category}
     if key is None:
         key = str(max(map(int, rows), default=0) + 1)
     rows[key] = entry
