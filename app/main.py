@@ -3,7 +3,7 @@ import tkinter as tk
 from datetime import date
 from functools import partial
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import messagebox, ttk
 
 import categories
 import reports
@@ -160,7 +160,6 @@ class Window(Forms):
         self.finish = self.field(self.bar, "По дату", today.strftime("%d.%m.%Y"), 12)
         self.button("Сформировать", self.report, True)
         self.button("За всё время", self.all_dates)
-        self.button("Сохранить CSV", self.export)
         self.grid(("Категория", "Доля", "Сумма, ₽"))
         for field in (self.start, self.finish):
             field.bind("<Return>", lambda e: self.run(self.report))
@@ -191,18 +190,6 @@ class Window(Forms):
         self.dashboard("Итого за период", tx.rub(total)+" ₽", dates, groups, title)
         self.trend.update_days(days, first, last)
         return groups
-
-    def export(self):
-        groups = self.report()
-        if not groups:
-            raise ValueError("За выбранные даты нечего сохранять.")
-        path = filedialog.asksaveasfilename(parent=self.root, defaultextension=".csv",
-                initialfile="Расходы.csv", filetypes=[("Таблица CSV", "*.csv")])
-        if path:
-            if Path(path).suffix.lower() != ".csv":
-                raise ValueError("Выберите файл с расширением .csv")
-            reports.write_csv(path, self.stats[2], groups)
-            self.toast("Отчёт сохранён в CSV")
 
     def category(self, action):
         index = None if action == "create" else int(self.table.key)

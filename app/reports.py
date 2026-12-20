@@ -1,6 +1,6 @@
 from storage import require, load
 from datetime import date
-from transactions import parse_date, rub
+from transactions import parse_date
 
 
 def period(role, start, finish):
@@ -27,16 +27,3 @@ def totals(data, first=None, last=None):
 def summary(path, role, start, finish):
     first, last = period(role, start, finish)
     return totals(load(path), first, last)[0]
-
-
-def write_csv(path, period, groups):
-    import csv
-    with open(path, "w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.writer(stream, delimiter=";")
-        writer.writerow(["Период", period])
-        writer.writerow(["Категория", "Сумма, руб."])
-        for name, amount in sorted(groups.items(), key=lambda pair: -pair[1]):
-            if name.lstrip().startswith(("=", "+", "-", "@")):
-                name = "'" + name
-            writer.writerow([name, rub(amount)])
-        writer.writerow(["Итого", rub(sum(groups.values()))])

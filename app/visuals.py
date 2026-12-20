@@ -10,7 +10,7 @@ from transactions import rub
 ICONS = {"Добавить расход":"add","Создать":"add","Изменить":"edit",
          "Переименовать":"edit","В архив":"archive","Из архива":"restore",
          "Удалить":"delete","Вход администратора":"lock","Вернуться в журнал":"back",
-         "Сохранить CSV":"export","Сохранить":"ok","Войти":"ok"}
+         "Сохранить":"ok","Войти":"ok"}
 
 
 def bind_events(widget, events, callback):
